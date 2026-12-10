@@ -71,23 +71,15 @@ Don't forget to include the extra newline at the end of the string:
 the HTTP protocol requires this empty line to mark the end of the
 headers.
 
-To read GET/POST variables from form input, use the {.webInput()}
-method (section webware.webInput), or extract them yourself using
-Python's {cgi} module or your own function. Although {.webInput()}
-was originally written for Webware servlets, it now handles CGI
-scripts too. There are a couple behavioral differences between CGI
-scripts and Webware servlets regarding input variables:
+To read GET/POST variables from form input, use ``.webInput()``
+(section webware.webInput). When Python's ``cgi`` module is
+unavailable, ``.webInput()`` reads the CGI query string and
+``application/x-www-form-urlencoded`` POST fields. Handle multipart
+uploads separately on those Python versions.
 
-
-#. CGI scripts, using Python's {cgi} module, believe
-   {REQUEST\_METHOD} and recognize { either} GET variables { or} POST
-   variables, not both. Webware servlets, doing additional processing,
-   ignore {REQUEST\_METHOD} and recognize both, like PHP does.
-
-#. Webware servlets can ask for cookies or session variables
-   instead of GET/POST variables, by passing the argument {src='c'} or
-   {src='s'}. CGI scripts get a {RuntimeError} if they try to do
-   this.
+Webware servlets can ask for cookies or session variables instead of
+GET/POST variables by passing ``src='c'`` or ``src='s'``.
+CGI scripts raise ``RuntimeError`` if they request those variables.
 
 
 If you keep your .tmpl files in the same directory as your CGI

@@ -124,9 +124,25 @@ def _genUniqueModuleName(baseModuleName):
     return finalName
 
 
-# Cache of a cgi.FieldStorage() instance, maintained by .webInput().
-# This is only relavent to templates used as CGI scripts.
+# Cached CGI form fields, maintained by .webInput().
 _formUsedByWebInput = None
+
+
+def _read_cgi_form():
+    query = os.environ.get('QUERY_STRING', '')
+    content_type = os.environ.get('CONTENT_TYPE',
+                                  'application/x-www-form-urlencoded')
+    if (os.environ.get('REQUEST_METHOD', '').upper() == 'POST'
+            and content_type.split(';', 1)[0].strip().lower()
+            == 'application/x-www-form-urlencoded'):
+        try:
+            length = int(os.environ.get('CONTENT_LENGTH', ''))
+        except ValueError:
+            length = 0
+        if 0 < length <= sys.maxsize:
+            body = sys.stdin.buffer.read(length).decode('utf-8', 'replace')
+            query = body + '&' + query
+    return parse_qs(query, keep_blank_values=True)
 
 
 def updateLinecache(filename, src):
@@ -1931,8 +1947,7 @@ class Template(Servlet):
             global _formUsedByWebInput
             if cgi is None:
                 if _formUsedByWebInput is None:
-                    _formUsedByWebInput = \
-                        parse_qs(os.environ.get('QUERY_STRING', ''))
+                    _formUsedByWebInput = _read_cgi_form()
                 source, func = 'field', _formUsedByWebInput.get
             else:
                 if _formUsedByWebInput is None:
