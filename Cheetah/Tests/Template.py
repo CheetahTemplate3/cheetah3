@@ -1,3 +1,4 @@
+import io
 import os
 import os.path
 import sys
@@ -5,12 +6,57 @@ import shutil
 import tempfile
 import unittest
 
+from Cheetah import Template as template_module
 from Cheetah.Template import Template
 from Cheetah.compat import unicode
 
 
 class TemplateTest(unittest.TestCase):
     pass
+
+
+class CGIFormFallbackTest(TemplateTest):
+    def setUp(self):
+        if template_module.cgi is not None:
+            self.skipTest('requires the CGI fallback')
+        from unittest import mock
+        self.mock = mock
+        self.start_patch(mock.patch.object(template_module,
+                                           '_formUsedByWebInput', None))
+
+    def start_patch(self, patch):
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_urlencoded_post_and_query_fields(self):
+        payload = b'name=Fred&city=S\xc3\xa3o+Paulo&tag=post&blank='
+        stdin = io.TextIOWrapper(io.BytesIO(payload + b'outside=body'))
+        self.addCleanup(stdin.close)
+        self.start_patch(self.mock.patch.object(sys, 'stdin', stdin))
+        self.start_patch(self.mock.patch.dict(os.environ, {
+            'REQUEST_METHOD': 'POST',
+            'CONTENT_TYPE': 'application/x-www-form-urlencoded; charset=UTF-8',
+            'CONTENT_LENGTH': str(len(payload)),
+            'QUERY_STRING': 'tag=query&queryOnly=yes',
+        }, clear=True))
+
+        form = Template().webInput(['name', 'city', 'blank', 'queryOnly'],
+                                   ['tag'], default='missing')
+        self.assertEqual(form, {
+            'name': 'Fred', 'city': 'S\u00e3o Paulo', 'blank': '',
+            'queryOnly': 'yes', 'tag': ['post', 'query'],
+        })
+        self.assertEqual(Template().webInput(['name']), {'name': 'Fred'})
+        self.assertEqual(stdin.buffer.read(), b'outside=body')
+
+    def test_invalid_length_leaves_query_fields_available(self):
+        self.start_patch(self.mock.patch.dict(os.environ, {
+            'REQUEST_METHOD': 'POST', 'CONTENT_LENGTH': '-1',
+            'QUERY_STRING': 'blank=&queryOnly=yes',
+        }, clear=True))
+        self.assertEqual(Template().webInput(['blank', 'queryOnly'],
+                                             default='missing'),
+                         {'blank': '', 'queryOnly': 'yes'})
 
 
 class ClassMethods_compile(TemplateTest):
