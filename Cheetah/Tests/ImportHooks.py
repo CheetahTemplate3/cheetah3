@@ -2,8 +2,11 @@ from glob import glob
 import os
 import shutil
 import sys
+from threading import Thread
+from types import ModuleType
 import unittest
 import Cheetah.ImportHooks
+from Cheetah.ImportManager import ImportManager
 from Cheetah.compat import PY2, cache_from_source
 
 
@@ -88,6 +91,42 @@ class ImportHooksTest(unittest.TestCase):
                 os.path.join(ImportHooksTemplatesDir, '__pycache__'))
         self.assertIn(os.path.basename(cache_from_source('index.py')), files)
         self.assertIn(os.path.basename(cache_from_source('layout.py')), files)
+
+    def test_import_lock_is_held_and_released_when_loading_fails(self):
+        manager = ImportManager()
+        self.assertTrue(manager.threaded)
+
+        def other_thread_can_acquire():
+            attempts = []
+
+            def try_lock():
+                acquired = manager.rlock.acquire(False)
+                attempts.append(acquired)
+                if acquired:
+                    manager.rlock.release()
+
+            thread = Thread(target=try_lock)
+            thread.start()
+            thread.join()
+            return attempts[0]
+
+        def failing_import(name, context, fullname):
+            self.assertFalse(other_thread_can_acquire())
+            raise RuntimeError('test import failed')
+
+        manager.doimport = failing_import
+        name = '_cheetah_import_lock_test'
+        with self.assertRaises(RuntimeError):
+            manager.importHook(name)
+        self.assertTrue(other_thread_can_acquire())
+
+        package = ModuleType(name)
+        package.__path__ = []
+        sys.modules[name] = package
+        self.addCleanup(sys.modules.pop, name)
+        with self.assertRaises(RuntimeError):
+            manager.importHook(name, fromlist=['child'])
+        self.assertTrue(other_thread_can_acquire())
 
     def test_import_builtin(self):
         Cheetah.ImportHooks.install()

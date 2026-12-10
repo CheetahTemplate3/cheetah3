@@ -20,6 +20,7 @@ This is a hacked/documented version of Gordon McMillan's iu.py. I have:
 import marshal
 import py_compile
 import sys
+from threading import RLock
 from .compat import PY2, string_type, new_module, get_suffixes, \
     load_module_from_file, cache_from_source, \
     ModuleNotFoundError, RecursionError
@@ -425,15 +426,12 @@ class ImportManager:
         ]
         self.threaded = 0
         self.rlock = None
-        self.locker = None
         self.setThreaded()
 
     def setThreaded(self):
-        thread = sys.modules.get('thread', None)
-        if thread and not self.threaded:
+        if not self.threaded:
+            self.rlock = RLock()
             self.threaded = 1
-            self.rlock = thread.allocate_lock()
-            self._get_ident = thread.get_ident
 
     def install(self):
         try:
@@ -479,12 +477,14 @@ class ImportManager:
                 else:
                     fqname = nm
                 if threaded:
-                    self._acquire()
-                mod = _sys_modules_get(fqname, UNTRIED)
-                if mod is UNTRIED:
-                    mod = _self_doimport(nm, ctx, fqname)
-                if threaded:
-                    self._release()
+                    self.rlock.acquire()
+                try:
+                    mod = _sys_modules_get(fqname, UNTRIED)
+                    if mod is UNTRIED:
+                        mod = _self_doimport(nm, ctx, fqname)
+                finally:
+                    if threaded:
+                        self.rlock.release()
                 if mod:
                     ctx = fqname
                 else:
@@ -516,15 +516,17 @@ class ImportManager:
                         break
                     nm = fromlist[i]
                 i = i + 1
-                if not hasattr(bottommod, nm):
-                    if self.threaded:
-                        self._acquire()
-                    mod = self.doimport(nm, ctx, ctx + '.' + nm)
-                    if self.threaded:
-                        self._release()
-                    if not mod:
-                        raise ModuleNotFoundError(
-                            "%s not found in %s" % (nm, ctx))
+                if threaded:
+                    self.rlock.acquire()
+                try:
+                    if not hasattr(bottommod, nm):
+                        mod = self.doimport(nm, ctx, ctx + '.' + nm)
+                        if not mod:
+                            raise ModuleNotFoundError(
+                                "%s not found in %s" % (nm, ctx))
+                finally:
+                    if threaded:
+                        self.rlock.release()
         return bottommod
 
     def doimport(self, nm, parentnm, fqname):
@@ -561,8 +563,6 @@ class ImportManager:
                 co = mod.__co__
                 del mod.__co__
                 exec(co, mod.__dict__)
-            if fqname == 'thread' and not self.threaded:
-                self.setThreaded()
         else:
             sys.modules[fqname] = None
         return mod
@@ -574,21 +574,6 @@ class ImportManager:
         newmod = self.doimport(nm, parentnm, fqnm)
         mod.__dict__.update(newmod.__dict__)
 #        return newmod
-
-    def _acquire(self):
-        if self.rlock.locked():
-            if self.locker == self._get_ident():
-                self.lockcount = self.lockcount + 1
-                return
-        self.rlock.acquire()
-        self.locker = self._get_ident()
-        self.lockcount = 0
-
-    def _release(self):
-        if self.lockcount:
-            self.lockcount = self.lockcount - 1
-        else:
-            self.rlock.release()
 
 
 ##################################################
