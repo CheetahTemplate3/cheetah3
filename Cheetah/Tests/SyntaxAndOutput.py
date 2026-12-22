@@ -88,6 +88,8 @@ defaultTestNameSpace = {
     'zero': 0,
     'tenDigits': 1234567890,
     'webSafeTest': 'abc <=> &',
+    'webSafeQuoteTest': 'a "b" c',
+    'webSafeAposTest': "a 'b' c",
     'strip1': '  \t   strippable whitespace   \t\t  \n',
     'strip2': '  \t   strippable whitespace   \t\t  ',
     'strip3': '  \t   strippable whitespace   \t\t\n1 2  3\n',
@@ -2977,6 +2979,18 @@ class FilterDirective(OutputTest):
         """
         self.verify("#filter WebSafe  \n${webSafeTest, also=' '}#end filter",
                     "abc&nbsp;&lt;=&gt;&nbsp;&amp;")
+
+    def testWebSafeDoubleQuote(self):
+        """#filter WebSafe -- double quotes are escaped (#76)
+        """
+        self.verify("#filter WebSafe  \n$webSafeQuoteTest#end filter",
+                    "a &quot;b&quot; c")
+
+    def testWebSafeSingleQuote(self):
+        """#filter WebSafe -- single quotes are escaped (#76)
+        """
+        self.verify("#filter WebSafe  \n$webSafeAposTest#end filter",
+                    "a &#x27;b&#x27; c")
 
     def test8(self):
         """#filter Strip -- trailing newline
