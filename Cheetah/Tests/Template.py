@@ -6,7 +6,8 @@ import tempfile
 import unittest
 
 from Cheetah.Template import Template
-from Cheetah.compat import unicode
+from Cheetah.compat import PY2, unicode
+from Cheetah.convertTmplPathToModuleName import convertTmplPathToModuleName
 
 
 class TemplateTest(unittest.TestCase):
@@ -176,6 +177,57 @@ class OpenFileTest(TemplateTest):
             Template.compile(file=tmpl_file)
         finally:
             tmpl_file.close()
+
+
+class FileNameTest(TemplateTest):
+    """The class name is derived from the file name"""
+
+    def setUp(self):
+        self.origCwd = os.getcwd()
+        self.tmpDir = tempfile.mkdtemp()
+        os.chdir(self.tmpDir)
+
+    def tearDown(self):
+        os.chdir(self.origCwd)
+        shutil.rmtree(self.tmpDir, True)
+
+    def verify(self, fileName, className):
+        self.assertEqual(convertTmplPathToModuleName(fileName), className)
+        try:
+            f = open(fileName, 'w')
+        except UnicodeError:
+            return  # the filesystem encoding doesn't have the characters
+        f.write('$foo')
+        f.close()
+        klass = Template.compile(file=fileName)
+        self.assertEqual(str(klass(namespaces={'foo': 1234})), '1234')
+
+    def test_digit(self):
+        self.verify('404.tmpl', '_404_tmpl')
+
+    def test_non_ascii_start(self):
+        """characters that can't be the first one of an identifier"""
+        for c in u'\u0663', u'\u1369', u'\u0301', u'\u203f':
+            self.verify(c + u'4.tmpl', PY2 and '_4_tmpl'
+                        or u'_%s4_tmpl' % c)
+            self.verify(c + u'a.tmpl', PY2 and '_a_tmpl'
+                        or u'_%sa_tmpl' % c)
+
+    def test_underscores(self):
+        self.verify('_a.tmpl', '_a_tmpl')
+        self.verify('__4.tmpl', '__4_tmpl')
+
+    def test_punctuation(self):
+        self.verify(u'a\u2013b.tmpl', 'a_b_tmpl')
+
+    def test_latin1(self):
+        self.verify(u'x\xb2.tmpl', 'x__tmpl')
+        self.verify(u'a\xb4b.tmpl', 'a_b_tmpl')
+
+    def test_unchanged(self):
+        self.verify('a_b1.tmpl', 'a_b1_tmpl')
+        self.assertEqual(convertTmplPathToModuleName('/a/b.tmpl'),
+                         '_a_b_tmpl')
 
 
 class ModuleFileCacheTest(TemplateTest):

@@ -45,7 +45,8 @@ from .Version import MinCompatibleVersion
 from .Version import convertVersionStringToTuple, \
     MinCompatibleVersionTuple
 from .compat import PY2, string_type, unicode
-from .convertTmplPathToModuleName import convertTmplPathToModuleName
+from .convertTmplPathToModuleName import convertTmplPathToModuleName, \
+    stripLeadingUnderscores
 
 try:
     from threading import Lock
@@ -679,7 +680,7 @@ class Template(Servlet):
 
         if not isinstance(className, (NoneType, string_type)):
             raise TypeError(errmsg % ('className', 'string or None'))
-        className = re.sub(r'^_+([^0-9])', r'\1', className or moduleName)
+        className = stripLeadingUnderscores(className or moduleName)
 
         if mainMethodName is Unspecified:
             mainMethodName = klass._CHEETAH_defaultMainMethodNameForTemplates
