@@ -84,7 +84,10 @@ class CacheItem(object):
         return self.getData() or ""
 
     def clear(self):
-        self._cacheStore.delete(self._cacheItemID)
+        try:
+            self._cacheStore.delete(self._cacheItemID)
+        except KeyError:
+            pass  # never stored, expired or already cleared
         self._refreshTime = None
 
 

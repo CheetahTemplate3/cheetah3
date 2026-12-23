@@ -32,6 +32,11 @@ Bug fixes:
     that only exists in ``MemoryCacheStore``, and ``replace`` reported
     the wrong condition.
 
+  - Fixed ``Template.refreshCache``, ``CacheRegion.clear`` and
+    ``CacheItem.clear``: they raised ``KeyError`` when an item had
+    expired, had been cleared before or had never been stored, and left
+    the other items of the region uncleared.
+
   - Fixed ``CacheRegion.getCacheItem``: it encoded the ``varyBy`` value
     as ASCII, so any non-ASCII cache key raised ``UnicodeEncodeError``.
     The key also no longer asks ``md5`` for a security primitive, which

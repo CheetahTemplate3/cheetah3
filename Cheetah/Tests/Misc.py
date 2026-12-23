@@ -78,3 +78,17 @@ class CacheRegionTests(unittest.TestCase):
     def test_key_is_stable_for_ascii(self):
         region = CacheRegion('r')
         self.assertIs(region.getCacheItem('x'), region.getCacheItem(u'x'))
+
+    def test_clear_twice(self):
+        region = CacheRegion('r')
+        item = region.getCacheItem('x')
+        item.setData('data')
+        item.clear()
+        item.clear()
+        self.assertIsNone(item.getRefreshTime())
+
+    def test_clear_item_without_data(self):
+        region = CacheRegion('r')
+        item = region.getCacheItem('x')
+        region.clear()
+        self.assertIsNot(region.getCacheItem('x'), item)
