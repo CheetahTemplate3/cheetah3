@@ -217,6 +217,27 @@ class ClassMethods_subclass(TemplateTest):
         assert str(t) == '1234'
 
 
+class RefreshCacheTest(TemplateTest):
+    def test_expired(self):
+        klass = Template.compile("#cache id='r', timer='1'\n$x#end cache")
+        t = klass(namespaces={'x': 1})
+        self.assertEqual(str(t), '1')
+        for region in t.getCacheRegions().values():
+            for item in region._cacheItems.values():
+                item.setExpiryTime(1)
+                item.setData('old')
+                self.assertRaises(KeyError, item.getData)
+        t.refreshCache()
+        self.assertEqual(str(t), '1')
+
+    def test_unknown_item(self):
+        klass = Template.compile("#cache id='r'\n$x#end cache")
+        t = klass(namespaces={'x': 1})
+        self.assertEqual(str(t), '1')
+        t.refreshCache('r', 'no such item')
+        self.assertEqual(str(t), '1')
+
+
 class Preprocessors(TemplateTest):
 
     def test_basicUsage1(self):
