@@ -6,6 +6,8 @@ from Cheetah import SettingsManager
 from Cheetah.CacheRegion import CacheRegion
 from Cheetah.CacheStore import Error as CacheError, MemoryCacheStore
 from Cheetah.SourceReader import Error, SourceReader
+from Cheetah.Tools.RecursiveNull import RecursiveNull
+from Cheetah.Tools.SiteHierarchy import Hierarchy
 
 
 class SettingsManagerTests(unittest.TestCase):
@@ -48,6 +50,21 @@ class SourceReaderTests(unittest.TestCase):
         manager = SettingsManager.SettingsManager()
         manager.updateSettingsFromConfigStr('foo =')
         self.assertEqual(manager.setting('foo'), '')
+
+
+class ToolsTests(unittest.TestCase):
+    def test_RecursiveNull_is_false(self):
+        null = RecursiveNull()
+        self.assertFalse(null)
+        self.assertFalse(null.anything['you'].might('use'))
+        self.assertTrue(null == RecursiveNull())
+
+    def test_SiteHierarchy(self):
+        site = Hierarchy([('/', 'home'), ('/about', 'About Us')], '/about')
+        self.assertEqual(site.menuList(), '<B>About Us</B> <BR>\n')
+        self.assertEqual(
+            site.crumbs(),
+            '<A HREF="/">home</A>&nbsp;&gt;&nbsp;<B>About Us</B>')
 
 
 class MemoryCacheStoreTests(unittest.TestCase):

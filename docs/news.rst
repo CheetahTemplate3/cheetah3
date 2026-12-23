@@ -27,6 +27,10 @@ Bug fixes:
   - Fixed ``MemoryCacheStore.replace``: it was a copy of ``add`` and
     raised when the key was present instead of when it was missing.
 
+  - Fixed ``Tools.RecursiveNull`` and ``Tools.SiteHierarchy`` for
+    Python 3: testing a ``RecursiveNull`` for truth raised
+    ``TypeError``, and ``SiteHierarchy`` could not be imported.
+
   - Fixed ``MemcachedCacheStore``: ``servers`` was a string instead of
     a tuple, ``add`` and ``replace`` wrote to a ``_data`` attribute
     that only exists in ``MemoryCacheStore``, and ``replace`` reported

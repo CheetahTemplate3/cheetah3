@@ -25,7 +25,7 @@ class RecursiveNull(object):
         return ''
     if sys.version_info[0] >= 3:
         def __bool__(self):
-            return 0
+            return False
     else:
         def __nonzero__(self):
             return 0
