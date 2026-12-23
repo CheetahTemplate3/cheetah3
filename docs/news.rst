@@ -56,6 +56,11 @@ Bug fixes:
     but not for ``VFSL(``, the form generated when ``useStackFrames``
     is off.
 
+  - Fixed ``#errorCatcher``: a placeholder with a backslash escape or
+    a triple-quoted string in its arguments compiled to broken code,
+    and the ``KeyError`` error catcher tried to raise itself instead of
+    the builtin exception.
+
   - Fixed ``Parser.transformToken``: it uppercased the whole string
     literal before evaluating it, which broke every ``c'...'`` string
     containing a backslash escape, and it returned ``None`` for an
