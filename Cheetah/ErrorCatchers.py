@@ -3,6 +3,10 @@ import time
 from .NameMapper import NotFound
 
 
+# The class KeyError below hides the builtin exception
+_KeyError = KeyError
+
+
 class Error(Exception):
     pass
 
@@ -31,7 +35,7 @@ class BigEcho(ErrorCatcher):
 
 class KeyError(ErrorCatcher):
     def warn(self, exc_val, code, rawCode, lineCol):
-        raise KeyError(
+        raise _KeyError(
             "no '%s' in this Template Object's Search List" % rawCode)
 
 

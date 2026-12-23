@@ -3012,7 +3012,30 @@ class EchoDirective(OutputTest):
 
 
 class ErrorCatcherDirective(OutputTest):
-    pass
+    def _render(self, src, **kws):
+        klass = Template.compile(
+            src, compilerSettings={'useErrorCatcher': True})
+        return str(klass(namespaces={'f': lambda s: s.upper()}, **kws))
+
+    def test_echo(self):
+        """#errorCatcher Echo"""
+        self.assertEqual(self._render("#errorCatcher Echo\n$missing"),
+                         "$missing")
+
+    def test_escapeInString(self):
+        """a string argument with a backslash escape"""
+        self.assertEqual(
+            self._render("#errorCatcher Echo\n$f('a\\nb')"), "A\nB")
+
+    def test_tripleQuotedString(self):
+        """a triple-quoted string argument"""
+        self.assertEqual(
+            self._render("#errorCatcher Echo\n$f('''a'b''')"), "A'B")
+
+    def test_keyError(self):
+        """#errorCatcher KeyError raises the builtin KeyError"""
+        self.assertRaises(KeyError, self._render,
+                          "#errorCatcher KeyError\n$missing")
 
 
 class VarExists(OutputTest):               # Template.varExists()
