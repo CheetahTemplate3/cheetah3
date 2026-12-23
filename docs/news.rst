@@ -61,6 +61,11 @@ Bug fixes:
     containing a backslash escape, and it returned ``None`` for an
     empty string, which crashed the caller.
 
+  - Fixed nested ``#def`` and ``#closure``: their single-line form
+    lost its text and compiled to a function without a body, and after
+    a closure inside of a closure the rest of the template was compiled
+    without the ``searchList``.
+
   - Fixed ``Parser._eatSingleLineDef``: a single-line ``#block`` nested
     in a ``#def`` raised ``UnboundLocalError``.
 
