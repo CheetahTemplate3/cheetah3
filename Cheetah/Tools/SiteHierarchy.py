@@ -20,7 +20,7 @@ There are methods you can override to customize the HTML output.
 try:
     from cStringIO import StringIO
 except ImportError:
-    from StringIO import StringIO
+    from io import StringIO
 
 ##################################################
 # CLASSES
