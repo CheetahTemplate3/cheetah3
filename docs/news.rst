@@ -42,6 +42,9 @@ Bug fixes:
     ``#compiler-settings`` block with a blank value raised
     ``IndexError``.
 
+  - Fixed ``#set``: the augmented assignments ``//=`` and ``@=`` were
+    rejected with a ``ParseError``.
+
   - Fixed ``SourceReader.ungetc``: the guard was inverted, so it raised
     in the normal case, and writing the character back did an item
     assignment on a string.

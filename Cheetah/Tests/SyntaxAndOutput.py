@@ -2270,6 +2270,23 @@ $testDict.two""",
                     "123")
 
 
+class AugmentedAssignment(OutputTest):
+    def test_floorDivision(self):
+        """#set with //="""
+        self.verify("#set $a = 7\n#set $a //= 2\n$a", "3")
+
+    def test_matrixMultiplication(self):
+        """#set with @="""
+        if sys.version_info[0] < 3:
+            return
+
+        class Matrix(object):
+            def __matmul__(self, other):
+                return 'matmul %s' % other
+        klass = Template.compile("#set $a = $m\n#set $a @= 2\n$a")
+        self.assertEqual(str(klass(namespaces={'m': Matrix()})), 'matmul 2')
+
+
 class IfDirective(OutputTest):
 
     def test1(self):
