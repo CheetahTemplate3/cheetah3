@@ -1886,6 +1886,29 @@ class DefDirective(OutputTest):
                     "1234 5678\n")
 
 
+class NestedDefDirective(OutputTest):
+    def test_singleLineClosure(self):
+        """#closure in its single-line form"""
+        self.verify("#def a\n#closure c: hello\n$c()#end def\n$a()",
+                    "\nhello")
+
+    def test_singleLineNestedDef(self):
+        """single-line #def nested in a #def"""
+        self.verify("#def a\n#def b(x): <$x>\n$b(1)$b(2)#end def\n$a()",
+                    "\n<1><2>")
+
+    def test_threeLevels(self):
+        """the searchList is available after a #def nested in a nested #def"""
+        self.verify("#def a\n#def b\n#def c\nC\n#end def\n$c()"
+                    "#end def\n$b()#end def\n$a()$aStr",
+                    "\n\nC\nblarg")
+
+    def test_threeLevelsOfClosures(self):
+        self.verify("#def a\n#closure b\n#closure c\nC\n#end closure\n$c()"
+                    "#end closure\n$b()$aStr#end def\n$a()",
+                    "\n\nC\nblarg")
+
+
 class DecoratorDirective(OutputTest):
     def test1(self):
         """single line #def with decorator"""

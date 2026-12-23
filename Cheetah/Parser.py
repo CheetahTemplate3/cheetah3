@@ -1409,6 +1409,7 @@ class _HighLevelParser(_LowLevelParser):
         self._macros = {}
         self._macroDetails = {}
         self._openDirectivesStack = []
+        self._useSearchListStack = []  # one entry per open closure
 
     def cleanup(self):
         """Cleanup to remove any possible reference cycles
@@ -1868,7 +1869,7 @@ class _HighLevelParser(_LowLevelParser):
             self._compiler.commitStrConst()
             self._compiler.dedent()
             # @@TR: temporary hack of useSearchList
-            self.setSetting('useSearchList', self._useSearchList_orig)
+            self.setSetting('useSearchList', self._useSearchListStack.pop())
 
     # specific directive eat methods
 
@@ -2101,6 +2102,7 @@ class _HighLevelParser(_LowLevelParser):
                 includeBlockMarkers()
                 self._compiler.closeBlock()
             elif directiveName == 'closure' or isNestedDef:
+                self._compiler.commitStrConst()
                 self._compiler.dedent()
 
             self._eatRestOfDirectiveTag(isLineClearToStartToken,
@@ -2138,7 +2140,7 @@ class _HighLevelParser(_LowLevelParser):
                 directiveName == 'def' and not isNestedDef):
             self._compiler.startMethodDef(methodName, argsList, parserComment)
         else:  # closure
-            self._useSearchList_orig = self.setting('useSearchList')
+            self._useSearchListStack.append(self.setting('useSearchList'))
             self.setSetting('useSearchList', False)
             self._compiler.addClosure(methodName, argsList, parserComment)
 
@@ -2760,7 +2762,7 @@ class _HighLevelParser(_LowLevelParser):
             self._compiler.closeDef()
         else:
             # @@TR: temporary hack of useSearchList
-            self.setSetting('useSearchList', self._useSearchList_orig)
+            self.setSetting('useSearchList', self._useSearchListStack.pop())
             self._compiler.commitStrConst()
             self._compiler.dedent()
     ###
