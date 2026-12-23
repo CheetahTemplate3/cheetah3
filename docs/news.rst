@@ -46,6 +46,17 @@ Bug fixes:
     in the normal case, and writing the character back did an item
     assignment on a string.
 
+  - Fixed the errors for incomplete templates: a template that ended
+    inside of a directive or a placeholder, a ``#silent``, ``#echo``,
+    ``#import``, ``#from`` or ``#call`` without an expression, an
+    ``#arg`` outside of ``#call`` and a ``#cache`` argument without a
+    value raised ``IndexError`` or ``TypeError`` instead of
+    ``ParseError``. An empty ``<% %>`` is ignored now.
+
+  - Fixed the report of ``ParseError``: it raised ``TypeError`` for an
+    error at the end of a template with CRLF line ends, for example a
+    missing ``#end if``.
+
   - Fixed two error paths in ``Compiler`` that passed a compiler where
     ``ParseError`` expects a stream. ``#unicode`` together with
     ``#encoding`` raised ``RecursionError`` and an ``#attr`` directive

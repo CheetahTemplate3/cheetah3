@@ -1,5 +1,6 @@
 """SourceReader class for Cheetah's Parser and CodeGenerator
 """
+from bisect import bisect_right
 import re
 from .compat import unicode
 
@@ -68,9 +69,9 @@ class SourceReader(object):
         if pos is None:
             pos = self._pos
 
-        for i in range(len(self._BOLs)):
-            if pos >= self._BOLs[i] and pos <= self._EOLs[i]:
-                return i
+        # Every position belongs to a line, the end of line characters and
+        # the end of the source included.
+        return bisect_right(self._BOLs, pos) - 1
 
     def getRowCol(self, pos=None):
         if pos is None:

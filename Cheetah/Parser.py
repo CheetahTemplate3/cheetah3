@@ -420,6 +420,11 @@ class _LowLevelParser(SourceReader):
     def _initializeSettings(self):
         self._settingsManager._initializeSettings()
 
+    def peek(self, offset=0):
+        if self.pos() + offset >= len(self.src()):
+            raise ParseError(self, msg='Unexpected end of the template')
+        return SourceReader.peek(self, offset)
+
     def configureParser(self):
         """Is called by the Compiler instance after the parser has had a
         settingsManager assigned with self.setSettingsManager()
@@ -1775,6 +1780,9 @@ class _HighLevelParser(_LowLevelParser):
             self.advance(len(directiveName))
         startPos = self.pos()
         expr = self.getExpression().strip()
+        if expr in ('', 'import', 'from'):
+            raise ParseError(
+                self, msg='Expected an expression after #' + directiveName)
         directiveName = expr.split()[0]
         expr = self._applyExpressionFilters(expr, directiveName,
                                             startPos=startPos)
@@ -2523,6 +2531,10 @@ class _HighLevelParser(_LowLevelParser):
         argList = self.getDefArgList(useNameMapper=True)
         argList = self._applyExpressionFilters(argList, 'cache',
                                                startPos=startPos)
+        for key, val in argList:
+            if val is None:
+                raise ParseError(
+                    self, msg='The #cache argument %s needs a value' % key)
 
         def startCache():
             cacheInfo = self._compiler.genCacheInfoFromArgList(argList)
@@ -2558,6 +2570,8 @@ class _HighLevelParser(_LowLevelParser):
         if self.matchCheetahVarStart():
             functionName = self.getCheetahVar()
         else:
+            if self.atEnd() or self.peek() in '\r\n':
+                raise ParseError(self, msg='Expected a name after #call')
             functionName = self.getCheetahVar(plain=True, skipStartToken=True)
         self.setSetting('useAutocalling', useAutocallingOrig)
         # @@TR: fix up filtering
@@ -2590,6 +2604,8 @@ class _HighLevelParser(_LowLevelParser):
         self.advance(len('arg'))
         startPos = self.pos()
         self.getWhiteSpace()
+        if not self._compiler._callRegionsStack:
+            raise ParseError(self, msg='#arg found outside of #call')
         argName = self.getIdentifier()
         self.getWhiteSpace()
         argName = self._applyExpressionFilters(argName, 'arg',
