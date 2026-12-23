@@ -760,6 +760,8 @@ class MethodCompiler(GenUtils):
 
     def addPSP(self, PSP):
         self.commitStrConst()
+        if not PSP:
+            return
         autoIndent = False
         if PSP[0] == '=':
             PSP = PSP[1:]
@@ -2033,7 +2035,8 @@ class ModuleCompiler(SettingsManager, GenUtils):
         importVarNames = impStatement[
             impStatement.find('import') + len('import'):].split(',')
         # handle aliases
-        importVarNames = [var.split()[-1] for var in importVarNames]
+        importVarNames = [var.split()[-1] for var in importVarNames
+                          if var.strip()]
         importVarNames = [var for var in importVarNames if not var == '*']
         # used by #extend for auto-imports
         self.addImportedVarNames(importVarNames, raw_statement=impStatement)
