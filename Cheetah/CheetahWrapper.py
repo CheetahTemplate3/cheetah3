@@ -596,6 +596,7 @@ you do have write permission to and re-run the tests.""")
             output = pysrc if PY2 else pysrc.decode()
         else:
             output = str(TemplateClass(file=sys.stdin,
+                                       searchList=self.searchList,
                                        compilerSettings=compilerSettings))
         sys.stdout.write(output)
 
@@ -642,8 +643,8 @@ be named according to the same rules as Python modules.""" % tup)
                 os.makedirs(dstDir)
         if self.opts.stdout:
             if not PY2:
-                encoding = self.opts.encoding
-                if encoding and isinstance(output, bytes):
+                encoding = self.opts.encoding or 'utf-8'
+                if isinstance(output, bytes):
                     output = output.decode(encoding)
             sys.stdout.write(output)
         else:

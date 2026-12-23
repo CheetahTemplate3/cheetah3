@@ -641,6 +641,33 @@ Found %(result)r"""
         self.checkFill('pickle.txt')
 
 
+class StdinStdout(CFBase):
+    srcFiles = ('a.tmpl',)
+
+    def run_cheetah(self, args, stdin=''):
+        process = Popen(self.cmd + ' ' + args, shell=True, stdin=PIPE,
+                        stdout=PIPE, stderr=PIPE, universal_newlines=True)
+        output, errors = process.communicate(stdin)
+        self.assertEqual(process.returncode, 0, errors)
+        return output
+
+    def testCompileToStdout(self):
+        output = self.run_cheetah('compile -p a.tmpl')
+        self.assertIn('class a(', output)
+
+    def testFillStdinWithJson(self):
+        with open('data.json', 'w') as f:
+            json.dump({'bar': 'baz'}, f)
+        output = self.run_cheetah('fill --json data.json -', 'foo $bar')
+        self.assertEqual(output, 'foo baz')
+
+    def testFillStdinWithPickle(self):
+        with open('data.pickle', 'wb') as f:
+            pickle.dump({'bar': 'baz'}, f)
+        output = self.run_cheetah('fill --pickle data.pickle -', 'foo $bar')
+        self.assertEqual(output, 'foo baz')
+
+
 def listTests(cheetahWrapperFile):
     """cheetahWrapperFile, string, path of this script.
 

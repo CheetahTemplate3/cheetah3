@@ -24,6 +24,11 @@ Bug fixes:
   - Fixed ``Template.compile``: the module file written for
     ``cacheModuleFilesForTracebacks`` was never closed.
 
+  - Fixed the ``cheetah`` command: ``cheetah compile --stdout`` raised
+    ``TypeError`` on Python 3 without ``--encoding``, and ``cheetah
+    fill`` ignored ``--env``, ``--json`` and ``--pickle`` for a
+    template read from stdin.
+
   - Fixed ``MemoryCacheStore.replace``: it was a copy of ``add`` and
     raised when the key was present instead of when it was missing.
 
