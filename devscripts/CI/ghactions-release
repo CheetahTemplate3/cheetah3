@@ -23,9 +23,11 @@ python -O -m compileall build
 python setup.py bdist_wheel
 
 if [ "$RUNNER_OS" = 'Linux' ]; then
-    # auditwheel 5.2+ require patchelf 0.14+
+    # auditwheel 5.2+ require patchelf 0.14+; riscv64 requires auditwheel 6+
     if [ "$py" = 2.7 ]; then
         pip3.7 install -U "auditwheel<5.2"
+    elif [ "$(uname -m)" = 'riscv64' ]; then
+        pip install -U "auditwheel>=6"
     else
         pip install -U "auditwheel<5.2"
     fi
