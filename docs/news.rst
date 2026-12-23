@@ -21,6 +21,10 @@ Bug fixes:
     the exception instead of on its text. The exception value was
     leaked on every wrap, too.
 
+  - Fixed ``Template.compile``: a file name that starts with a digit
+    or has a character that is not valid in an identifier, such as
+    ``404.tmpl``, gave an invalid class name and ``SyntaxError``.
+
   - Fixed ``Template.compile``: the module file written for
     ``cacheModuleFilesForTracebacks`` was never closed.
 
