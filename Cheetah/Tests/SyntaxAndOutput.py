@@ -3266,6 +3266,37 @@ $i""",
                     "blarg")
 
 
+class MacroOutput(unittest.TestCase):
+    """The output of a macro is parsed as a source of its own"""
+
+    def _compile(self, src, macro):
+        return Template.compile(src, compilerSettings={
+            'macroDirectives': {'mac': macro}})
+
+    def test_longOutput(self):
+        """the output is longer than the template"""
+        klass = self._compile("#mac: x\nend", lambda src: '$x ' * 100)
+        self.assertEqual(str(klass(namespaces={'x': 1})), '1 ' * 100 + 'end')
+
+    def test_errorPosition(self):
+        """a ParseError shows the line of the output"""
+        try:
+            self._compile("a\nb\n#mac: x\nend",
+                          lambda src: 'one\ntwo\n$x(')
+        except ParseError as e:
+            report = str(e)
+        self.assertIn('Line 3, column 3', report)
+        self.assertIn('3   |$x(', report)
+
+    def test_positionAfterMacro(self):
+        """a ParseError after the macro shows the line of the template"""
+        try:
+            self._compile("#mac: x\nb\n$x(", lambda src: 'one\n' * 10)
+        except ParseError as e:
+            report = str(e)
+        self.assertIn('Line 3, column 3', report)
+
+
 class Indenter(OutputTest):
     convertEOLs = False
 

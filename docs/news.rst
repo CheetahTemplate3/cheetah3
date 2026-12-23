@@ -52,6 +52,11 @@ Bug fixes:
     holding a placeholder raised ``AttributeError``, both instead of
     the intended message.
 
+  - Fixed macros (``#defmacro`` and ``macroDirectives``): a macro that
+    returned more text than the template has raised ``Error: New
+    breakpoint is invalid``, and the line numbers inside of its output
+    were looked up in the template instead of in the output.
+
   - Fixed the ``#attr`` check: it looked for ``VFN(`` and ``VFFSL(``
     but not for ``VFSL(``, the form generated when ``useStackFrames``
     is off.

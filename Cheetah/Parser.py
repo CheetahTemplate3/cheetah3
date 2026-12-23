@@ -2495,20 +2495,14 @@ class _HighLevelParser(_LowLevelParser):
 
         srcFromMacroOutput = macro(**kwArgs)
 
-        origParseSrc = self._src
-        origBreakPoint = self.breakPoint()
-        origPos = self.pos()
+        origSrcState = self._getSrcState()
         # add a comment to the output about the macro src that is being parsed
         # or add a comment prefix to all the comments added by the compiler
-        self._src = srcFromMacroOutput
-        self.setPos(0)
-        self.setBreakPoint(len(srcFromMacroOutput))
+        self._setSrc(srcFromMacroOutput)
 
         self.parse(assertEmptyStack=False)
 
-        self._src = origParseSrc
-        self.setBreakPoint(origBreakPoint)
-        self.setPos(origPos)
+        self._restoreSrcState(origSrcState)
 
         # self._compiler.addRawText('end')
 

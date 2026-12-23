@@ -14,18 +14,22 @@ class Error(Exception):
 
 class SourceReader(object):
     def __init__(self, src, filename=None, breakPoint=None, encoding=None):
-        self._src = src
         self._filename = filename
+        self._bookmarks = {}
+        self._posTobookmarkMap = {}
+        self._setSrc(src, breakPoint)
+
+    def _setSrc(self, src, breakPoint=None):
+        self._src = src
         self._srcLen = len(src)
         if breakPoint is None:
             self._breakPoint = self._srcLen
         else:
             self.setBreakPoint(breakPoint)
         self._pos = 0
-        self._bookmarks = {}
-        self._posTobookmarkMap = {}
 
         # collect some meta-information
+        self._srcLines = src.splitlines()
         self._EOLs = []
         pos = 0
         while pos < len(self):
@@ -37,6 +41,14 @@ class SourceReader(object):
         for pos in self._EOLs:
             BOLpos = self.findBOL(pos)
             self._BOLs.append(BOLpos)
+
+    def _getSrcState(self):
+        return dict((name, getattr(self, name)) for name in (
+            '_src', '_srcLen', '_srcLines', '_breakPoint', '_pos',
+            '_EOLs', '_BOLs'))
+
+    def _restoreSrcState(self, state):
+        self.__dict__.update(state)
 
     def src(self):
         return self._src
@@ -60,8 +72,6 @@ class SourceReader(object):
         return self._src[i:j]
 
     def splitlines(self):
-        if not hasattr(self, '_srcLines'):
-            self._srcLines = self._src.splitlines()
         return self._srcLines
 
     def lineNum(self, pos=None):
