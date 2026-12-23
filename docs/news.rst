@@ -37,6 +37,10 @@ Bug fixes:
     The key also no longer asks ``md5`` for a security primitive, which
     it never was, so it keeps working on FIPS-enabled builds.
 
+  - Fixed ``#include``: the same argument used with and without ``raw``
+    or ``source=`` in one template shared a cache entry, so the second
+    directive raised an exception or inserted the wrong text.
+
   - Fixed ``SettingsManager.stringIsNumber``: it indexed the string
     without checking for an empty one, so a config file or a
     ``#compiler-settings`` block with a blank value raised

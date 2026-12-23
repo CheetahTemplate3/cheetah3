@@ -2118,6 +2118,30 @@ class IncludeDirective(OutputTest):
                     "  1 2  ")
 
 
+class IncludeSameArgument(OutputTest):
+    """The kind of #include matters, not only its argument"""
+
+    def setUp(self):
+        with open('parseTest.txt', 'w') as fp:
+            fp.write("$numOne")
+
+    def tearDown(self):
+        if os.path.exists('parseTest.txt'):
+            os.remove('parseTest.txt')
+
+    def test_parsedThenRaw(self):
+        self.verify("#include 'parseTest.txt'#"
+                    "#include raw 'parseTest.txt'#", "1$numOne")
+
+    def test_rawThenParsed(self):
+        self.verify("#include raw 'parseTest.txt'#"
+                    "#include 'parseTest.txt'#", "$numOne1")
+
+    def test_sourceThenFile(self):
+        self.verify("#include source='parseTest.txt'#"
+                    "#include 'parseTest.txt'#", "parseTest.txt1")
+
+
 class SilentDirective(OutputTest):
 
     def _X_test1(self):
