@@ -44,4 +44,5 @@ Contributions have been made by:
 * nate.k <nate.k at onetrueloan.com>
 * Steve Kowalik <steven at wedontsleep.org>
 * Manuel <manuel at lichtbild-freising.de>
+* Ludovic Henry on behalf of riseproject.dev
 * Oleg Broytman <phd@phdru.name>
