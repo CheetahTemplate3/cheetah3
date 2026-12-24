@@ -1,4 +1,4 @@
-Cheetah Template 3.4.1a1
+Cheetah Template 3.5.0a1
 ========================
 
 Cheetah3 is a free and open source (MIT) Python template engine.

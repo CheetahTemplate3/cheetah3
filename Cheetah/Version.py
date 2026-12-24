@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
-Version = '3.4.1a1'
-VersionTuple = (3, 4, 1, 'alpha', 1)
+Version = '3.5.0a1'
+VersionTuple = (3, 5, 0, 'alpha', 1)
 
 MinCompatibleVersion = '3.0.0a1'
 MinCompatibleVersionTuple = (3, 0, 0, 'alpha', 1)
