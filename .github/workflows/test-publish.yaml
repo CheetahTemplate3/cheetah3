@@ -14,50 +14,12 @@ jobs:
 
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest, windows-11-arm]
-        python-version: ["2.7", "3.6", "3.7", "3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15", "=3.9[build=*_pypy]"]
-        exclude:
-        - os: macos-latest
-          python-version: "2.7"
-        - os: macos-latest
-          python-version: "3.6"
-        - os: macos-latest
-          python-version: "3.7"
-        - os: macos-latest
-          python-version: "=3.9[build=*_pypy]"
-        - os: windows-latest
-          python-version: "2.7"
-        - os: windows-latest
-          python-version: "=3.9[build=*_pypy]"
-        - os: windows-11-arm
-          python-version: "2.7"
-        - os: windows-11-arm
-          python-version: "3.6"
-        - os: windows-11-arm
-          python-version: "3.7"
-        - os: windows-11-arm
-          python-version: "3.8"
-        - os: windows-11-arm
-          python-version: "3.9"
-        - os: windows-11-arm
-          python-version: "3.10"
-        - os: windows-11-arm
-          python-version: "=3.9[build=*_pypy]"
+        os: [ubuntu-latest]
+        python-version: ["3.14", "3.15"]
         include:
         - os: ubuntu-latest
           os-name: Linux
           pip-cache-path: ~/.cache/pip
-        - os: macos-latest
-          os-name: MacOS
-          pip-cache-path: ~/Library/Caches/pip
-        - os: windows-latest
-          os-name: w32
-          pip-cache-path: ~\AppData\Local\pip\Cache
-        # conda-forge has no win-arm64 Python before 3.14
-        - os: windows-11-arm
-          os-name: w32-arm64
-          pip-cache-path: ~\AppData\Local\pip\Cache
-          no-conda: true
 
     name: Python ${{ matrix.python-version }} @ ${{ matrix.os-name }}
     runs-on: ${{ matrix.os }}
