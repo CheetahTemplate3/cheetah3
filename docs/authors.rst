@@ -45,4 +45,5 @@ Contributions have been made by:
 * Steve Kowalik <steven at wedontsleep.org>
 * Manuel <manuel at lichtbild-freising.de>
 * Nikhil Dabas <nikhil at nikhildabas.com>
+* Ludovic Henry on behalf of riseproject.dev
 * Oleg Broytman <phd@phdru.name>

@@ -72,6 +72,8 @@ CI:
 
   - GHActions: Build and publish wheels on w32/ARM64.
 
+  - GHActions: Build and publish wheels on Linux/riscv64.
+
 Docs:
 
   - Added a chapter on security to the User's Guide. Templates
