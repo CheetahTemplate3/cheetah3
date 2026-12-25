@@ -143,6 +143,9 @@ class WebSafe(Filter):
         s = s.replace("&", "&amp;")  # Must be done first!
         s = s.replace("<", "&lt;")
         s = s.replace(">", "&gt;")
+        # Quotes too, so a value cannot break out of an attribute (#76).
+        s = s.replace('"', "&quot;")
+        s = s.replace("'", "&#x27;")
         # Process the additional transformations if any.
         if 'also' in kw:
             also = kw['also']
