@@ -46,4 +46,5 @@ Contributions have been made by:
 * Manuel <manuel at lichtbild-freising.de>
 * Nikhil Dabas <nikhil at nikhildabas.com>
 * Ludovic Henry on behalf of riseproject.dev
+* Seif Hesham <seifhesham1337 at gmail.com>
 * Oleg Broytman <phd@phdru.name>
