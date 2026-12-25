@@ -11,6 +11,20 @@ class TestTemplateMetaclassValidation(unittest.TestCase):
     """Verify that templateMetaclass rejects injection payloads
     while still accepting valid Python identifiers."""
 
+    def setUp(self):
+        self.proof = os.path.join(
+            tempfile.gettempdir(), '_cheetah3_test_proof.txt')
+        self._cleanup()
+
+    def tearDown(self):
+        self._cleanup()
+
+    def _cleanup(self):
+        try:
+            os.remove(self.proof)
+        except OSError:  # absent
+            pass
+
     def _make_template(self, metaclass):
         return Template(
             'Hello $name',
@@ -36,8 +50,7 @@ class TestTemplateMetaclassValidation(unittest.TestCase):
     # -- Injection payloads that must be rejected --
 
     def test_newline_injection(self):
-        proof = os.path.join(tempfile.gettempdir(),
-                             'cheetah3_test_proof.txt')
+        proof = self.proof
         payload = ("type\n    import os; os.system('echo X > %s')"
                    % proof.replace('\\', '/'))
         with self.assertRaises(ValueError) as ctx:
