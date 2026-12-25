@@ -26,7 +26,7 @@ class TestTemplateMetaclassValidation(unittest.TestCase):
 
     def test_dotted_identifier(self):
         """Dotted paths should pass validation even if the name
-        doesn't resolve at runtime (NameError, not TypeError)."""
+        doesn't resolve at runtime (NameError, not ValueError)."""
         with self.assertRaises(Exception) as ctx:
             self._make_template('some.module.MyMeta')
         # Must NOT be our validation error
@@ -40,7 +40,7 @@ class TestTemplateMetaclassValidation(unittest.TestCase):
                              'cheetah3_test_proof.txt')
         payload = ("type\n    import os; os.system('echo X > %s')"
                    % proof.replace('\\', '/'))
-        with self.assertRaises(TypeError) as ctx:
+        with self.assertRaises(ValueError) as ctx:
             self._make_template(payload)
         self.assertIn('valid dotted Python identifier',
                       str(ctx.exception))
@@ -49,21 +49,21 @@ class TestTemplateMetaclassValidation(unittest.TestCase):
 
     def test_semicolon_injection(self):
         payload = "type; __import__('os').system('id')"
-        with self.assertRaises(TypeError) as ctx:
+        with self.assertRaises(ValueError) as ctx:
             self._make_template(payload)
         self.assertIn('valid dotted Python identifier',
                       str(ctx.exception))
 
     def test_parentheses_injection(self):
         payload = "__import__('os').system('id')"
-        with self.assertRaises(TypeError) as ctx:
+        with self.assertRaises(ValueError) as ctx:
             self._make_template(payload)
         self.assertIn('valid dotted Python identifier',
                       str(ctx.exception))
 
     def test_space_injection(self):
         payload = "type import os"
-        with self.assertRaises(TypeError) as ctx:
+        with self.assertRaises(ValueError) as ctx:
             self._make_template(payload)
         self.assertIn('valid dotted Python identifier',
                       str(ctx.exception))
@@ -71,15 +71,15 @@ class TestTemplateMetaclassValidation(unittest.TestCase):
     # -- Malformed dotted paths --
 
     def test_leading_dot_rejected(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(ValueError):
             self._make_template('.type')
 
     def test_trailing_dot_rejected(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(ValueError):
             self._make_template('type.')
 
     def test_double_dot_rejected(self):
-        with self.assertRaises(TypeError):
+        with self.assertRaises(ValueError):
             self._make_template('type..Meta')
 
     def test_empty_string_not_reached(self):

@@ -1322,7 +1322,7 @@ class ClassCompiler(GenUtils):
             if not all(
                 part.isidentifier() for part in metaclass.split('.')
             ):
-                raise TypeError(
+                raise ValueError(
                     'templateMetaclass must be a valid dotted Python'
                     ' identifier, got: %r' % metaclass)
             self._generatedAttribs.append(
