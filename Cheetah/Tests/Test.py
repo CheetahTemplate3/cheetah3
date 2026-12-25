@@ -47,6 +47,7 @@ from Cheetah.Tests import SyntaxAndOutput  # noqa: E402
 from Cheetah.Tests import Template  # noqa: E402
 from Cheetah.Tests import TemplateCmdLineIface  # noqa: E402
 from Cheetah.Tests import Unicode  # noqa: E402
+from Cheetah.Tests import test_templateMetaclass_injection  # noqa: E402
 
 SyntaxAndOutput.install_eols()
 
@@ -64,6 +65,8 @@ suites = [
     unittest.defaultTestLoader.loadTestsFromModule(Template),
     unittest.defaultTestLoader.loadTestsFromModule(TemplateCmdLineIface),
     unittest.defaultTestLoader.loadTestsFromModule(Unicode),
+    unittest.defaultTestLoader.loadTestsFromModule(
+        test_templateMetaclass_injection),
 ]
 
 if not sys.platform.startswith('java'):
