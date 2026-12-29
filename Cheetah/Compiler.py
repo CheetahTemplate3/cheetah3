@@ -1318,8 +1318,22 @@ class ClassCompiler(GenUtils):
             '_CHEETAH_srcLastModified = __CHEETAH_srcLastModified__')
 
         if self.setting('templateMetaclass'):
+            metaclass = self.setting('templateMetaclass')
+            if PY2:
+                if metaclass and not \
+                        re.match(r'^[a-zA-Z_][a-zA-Z0-9_.]*$', metaclass):
+                    raise ValueError(
+                        'templateMetaclass must be a valid dotted Python'
+                        ' identifier, got: %r' % metaclass)
+            else:
+                if not all(
+                    part.isidentifier() for part in metaclass.split('.')
+                ):
+                    raise ValueError(
+                        'templateMetaclass must be a valid dotted Python'
+                        ' identifier, got: %r' % metaclass)
             self._generatedAttribs.append(
-                '__metaclass__ = ' + self.setting('templateMetaclass'))
+                '__metaclass__ = ' + metaclass)
         self._initMethChunks = []
         self._blockMetaData = {}
         self._errorCatcherCount = 0

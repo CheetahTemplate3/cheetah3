@@ -4,6 +4,10 @@ News
 Development (master)
 --------------------
 
+Security:
+
+  - Prevent code injection via ``templateMetaClass``.
+
 Major features:
 
   - Dropped support for Python 3.4 and 3.5.
